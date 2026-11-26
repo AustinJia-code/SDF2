@@ -71,7 +71,7 @@ FormPtr build_union (FormPtr a, FormPtr b, gu::dist_t k = 0)
 
 /**
  * Build a union form of multiple forms
- * @note If less than 2 forms are provided, returns nullptr.
+ * @note If fewer than 2 forms are provided, returns nullptr.
  */
 FormPtr build_union (const std::vector <FormPtr>& forms, gu::dist_t k = 0)
 {

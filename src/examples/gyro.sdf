@@ -1,0 +1,37 @@
+# @file gyro.sdf
+# @brief Gimbal orrery
+# ./sdf2_script -s ~/projects/SDF2/src/examples/gyro.sdf -bo ~/projects/SDF2/out/gyro.stl
+
+tube   = 2
+axle_r = 1.5
+
+# Rings, one per plane. Torus axis is Y, so rotate to get XY and YZ rings.
+ring_a = torus (30, tube)
+ring_b = rotate (torus (24, tube), X, 90)
+ring_c = rotate (torus (18, tube), Z, 90)
+
+# Beads around the outer ring
+beads = pattern (sphere(3.5), 16, Y, 30)
+outer = union (ring_a, beads, 2)
+
+# Axles that tie each ring to the next (X: A-B, Y: B-C, Z: C-core)
+axle_x = union (
+    translate (rotate (cylinder (axle_r, 8), Y, 90),  27, 0, 0),
+    translate (rotate (cylinder (axle_r, 8), Y, 90), -27, 0, 0)
+)
+axle_y = union (
+    translate (rotate(cylinder (axle_r, 8), X, 90), 0,  21, 0),
+    translate (rotate(cylinder (axle_r, 8), X, 90), 0, -21, 0)
+)
+axle_z = union (
+    translate (cylinder (axle_r, 12), 0, 0,  13),
+    translate (cylinder (axle_r, 12), 0, 0, -13)
+)
+
+# Core: sphere w/ halo
+core = union (sphere (7), torus (10, 1.2), 1.5)
+
+gyro = union ([outer, ring_b, ring_c, axle_x, axle_y, axle_z, core], 1)
+
+# Tip it over
+out = rotate (gyro, X, 20)

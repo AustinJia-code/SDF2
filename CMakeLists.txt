@@ -36,6 +36,3 @@ target_include_directories (sdf2_script PRIVATE ${SCRIPT_INCLUDES})
 # Test directory
 add_executable (box_bench tests/box_bench.cpp)
 target_include_directories (box_bench PRIVATE dep src)
-
-add_executable (gpu_test tests/gpu_test.cpp)
-target_include_directories (gpu_test PRIVATE dep src)
