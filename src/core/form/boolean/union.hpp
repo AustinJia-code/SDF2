@@ -19,7 +19,8 @@
 class Union : public Form
 {
 private:
-    std::vector <FormPtr> forms;
+    // TODO: If want children const, need them movable
+    std::vector <FormPtr> children;
     gu::dist_t k;
 
     gu::dist_t smin (gu::dist_t a, gu::dist_t b, gu::dist_t k) const
@@ -29,16 +30,16 @@ private:
     }
 
 public:
-    Union (const std::vector <FormPtr>& forms_, gu::dist_t k_ = 0)
-        : forms (forms_), k (k_) {}
+    Union (const std::vector <FormPtr>& forms, gu::dist_t k_ = 0)
+        : children (forms), k (k_) {}
 
     gu::dist_t dist (const gu::vec3_t& p) const override
     {
-        gu::dist_t result = forms[0]->dist (p);
+        gu::dist_t result = children[0]->dist (p);
 
-        for (size_t i = 1; i < forms.size (); ++i)         
+        for (size_t i = 1; i < children.size (); ++i)         
         {                                                  
-            gu::dist_t d = forms[i]->dist (p);             
+            gu::dist_t d = children[i]->dist (p);             
             result = (k == 0)
                    ? std::min (result, d)
                    : smin (result, d, k);                                           
@@ -49,11 +50,11 @@ public:
     
     BoundingBox bbox () const override
     {
-        BoundingBox result = forms[0]->bbox ();
+        BoundingBox result = children[0]->bbox ();
 
-        for (size_t i = 1; i < forms.size (); ++i)
+        for (size_t i = 1; i < children.size (); ++i)
         {
-            BoundingBox b = forms[i]->bbox ();
+            const BoundingBox b = children[i]->bbox ();
             result.min = gu::min (result.min, b.min);
             result.max = gu::max (result.max, b.max);
         }
@@ -62,21 +63,21 @@ public:
 };
 
 /**
- * Build a union form of two forms
+ * Build a union form of two forms with smoothing.
  */
-FormPtr build_union (FormPtr a, FormPtr b, gu::dist_t k = 0)
+FormPtr build_union (const FormPtr a, const FormPtr b, gu::dist_t k = 0)
 {
-    return std::make_shared<Union> (std::vector<FormPtr>{a, b}, k);
+    return std::make_shared<Union> (std::vector<FormPtr> {a, b}, k);
 }
 
 /**
- * Build a union form of multiple forms
+ * Build a union form of multiple forms with smoothing.
  * @note If fewer than 2 forms are provided, returns nullptr.
  */
-FormPtr build_union (const std::vector <FormPtr>& forms, gu::dist_t k = 0)
-{
-    if (forms.size () < 2)
-        return nullptr;
-    
-    return std::make_shared<Union> (forms, k);
+[[nodiscard]] FormPtr build_union (const std::vector<FormPtr>& forms,
+                                   gu::dist_t k = 0)
+{   
+    return forms.size () < 2
+        ? nullptr
+        : std::make_shared<Union> (forms, k);
 }

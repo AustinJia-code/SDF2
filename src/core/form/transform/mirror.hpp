@@ -19,8 +19,8 @@ private:
     gu::vec3_t offset;
 
 public:
-    Mirror (FormPtr form_, const gu::vec3_t& normal_, const gu::vec3_t& offset_)
-        : form (form_), normal (gu::norm (normal_)), offset (offset_) {}
+    Mirror (FormPtr form, const gu::vec3_t& normal_, const gu::vec3_t& offset_)
+        : form (form), normal (gu::norm (normal_)), offset (offset_) {}
 
     gu::dist_t dist (const gu::vec3_t& p) const override
     {
@@ -69,8 +69,9 @@ public:
 /**
  * Mirror a form across a plane defined by a normal and an offset point.
  */
-FormPtr add_mirror (FormPtr form, const gu::vec3_t& normal,
-                    const gu::vec3_t& offset = gu::vec3_t (0, 0, 0))
+[[nodiscard]] FormPtr add_mirror (
+                    const FormPtr form, const gu::vec3_t& normal,
+                    const gu::vec3_t& offset = {0})
 {
     return std::make_shared<Mirror> (form, normal, offset);
 }

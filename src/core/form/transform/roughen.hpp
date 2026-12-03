@@ -1,11 +1,6 @@
 /**
  * @file roughen.hpp
  * @brief Roughen surface texture.
- *
- * @todo Make other transforms follow this format for clarity
- *       Add gu::abs (gu::dist_t)
- *       Add tunable perlin params, ESP scale
- *           move it to a separate noise folder ideally
  */
 
 #pragma once
@@ -19,44 +14,46 @@
 class Roughen : public Form
 {
 private:
-    FormPtr base;
-    gu::dist_t r;
+    FormPtr child;
+    gu::dist_t amplitude;
 
     // NOTE: scale could literally just scale out p,
     // doesnt need to pass in to perlin
 
     // Poor man's fbm...
-    sdf::common::perlin::Perlin3 perlin_0 = {0.2}; // amplitude r below
-    sdf::common::perlin::Perlin3 perlin_1 = {0.1}; // amplitude 2r below
+    // TODO: Pass in some perlin param struct
+    sdf::common::perlin::Perlin3 perlin_0 = {0.2}; // amplitude
+    sdf::common::perlin::Perlin3 perlin_1 = {0.1}; // 2 * amplitude
 
 public:
     /**
      * Min/max perturbation.
      */
-    Roughen (FormPtr base_, gu::dist_t r_) : base (base_), r (r_) {}
+    Roughen (const FormPtr form, gu::dist_t amplitude_)
+        : child (form), amplitude (amplitude_) {}
 
     gu::dist_t dist (const gu::vec3_t& p) const override
     { 
-        return base->dist (p)
-                + perlin_0.get_noise (p) * r
-                + perlin_1.get_noise (p) * 2 * r;
+        return child->dist (p)
+                // TODO: Fix this spaghetti
+                + perlin_0.get_noise (p) * amplitude
+                + perlin_1.get_noise (p) * 2 * amplitude;
     }
 
     BoundingBox bbox () const override
     {
-        const BoundingBox b = base->bbox ();
-        const gu::vec3_t r_vec {r};
+        const BoundingBox b = child->bbox ();
+        const gu::vec3_t amp_vec {amplitude};
 
-        // Adding slack because Perlin3 is approx
-        return {b.min - r_vec * 5, b.max + r_vec * 5};
+        // TODO: Properly clamp perlin, adding slack because Perlin3 is approx
+        return {b.min - amp_vec * 5, b.max + amp_vec * 5};
     }
 };
 
 /**
- * Stack roughness on a given base form.
- * @return pointer to new root FormPtr
+ * Roughen a form
  */
-FormPtr stack_roughen (const FormPtr base, gu::dist_t r)
+[[nodiscard]] FormPtr add_roughen (const FormPtr form, gu::dist_t amplitude)
 {
-    return std::make_shared<Roughen> (base, r);
+    return std::make_shared<Roughen> (form, amplitude);
 }

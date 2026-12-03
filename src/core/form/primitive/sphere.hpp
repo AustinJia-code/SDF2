@@ -33,7 +33,7 @@ public:
 /**
  * Make a sphere form with radius r.
  */
-FormPtr make_sphere (gu::dist_t r)
+[[nodiscard]] FormPtr make_sphere (gu::dist_t r)
 {
     return std::make_shared<Sphere> (r);
 }

@@ -78,7 +78,7 @@ public:
 /**
  * Make a generic regular circumscribed prism
  */
-FormPtr make_circprism (size_t n, gu::dist_t r, gu::dist_t h)
+[[nodiscard]] FormPtr make_circprism (size_t n, gu::dist_t r, gu::dist_t h)
 {
     return std::make_shared<Prism> (n, r, h);
 }
@@ -86,7 +86,8 @@ FormPtr make_circprism (size_t n, gu::dist_t r, gu::dist_t h)
 /**
  * Make a generic regular inscribed prism
  */
-FormPtr make_inscprism (size_t n, gu::dist_t apothem, gu::dist_t h)
+[[nodiscard]] FormPtr make_inscprism (size_t n, gu::dist_t apothem,
+                                      gu::dist_t h)
 {
     gu::dist_t r = apothem / std::cos (M_PI / n);
     return std::make_shared<Prism> (n, r, h);

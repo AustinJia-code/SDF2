@@ -17,9 +17,6 @@ private:
     gu::dist_t mi_r;
 
 public:
-    /**
-     * 
-     */
     Torus (gu::dist_t ma_r, gu::dist_t mi_r) : ma_r (ma_r), mi_r (mi_r) {}
 
     gu::dist_t dist (const gu::vec3_t& p) const override
@@ -49,7 +46,7 @@ public:
 /**
  * Make a Torus form with major radius ma_r, minor radius mi_r
  */
-FormPtr make_torus (gu::dist_t ma_r, gu::dist_t mi_r)
+[[nodiscard]] FormPtr make_torus (gu::dist_t ma_r, gu::dist_t mi_r)
 {
     return std::make_shared<Torus> (ma_r, mi_r);
 }

@@ -24,7 +24,7 @@ public:
         gu::dist_t dr = std::sqrt (p.x * p.x + p.y * p.y) - r;
         gu::dist_t dz = std::abs (p.z) - h / 2;
 
-        return std::min  (std::max (dr, dz), 0.0) +
+        return std::min (std::max (dr, dz), 0.0) +
                std::sqrt (std::pow (std::max (dr, 0.0), 2) +
                           std::pow (std::max (dz, 0.0), 2));
     }
@@ -39,7 +39,7 @@ public:
 /**
  * Make a vertical cylinder form with height h and radius r.
  */
-FormPtr make_cylinder (gu::dist_t r, gu::dist_t h)
+[[nodiscard]] FormPtr make_cylinder (gu::dist_t r, gu::dist_t h)
 {
     return std::make_shared<Cylinder> (r, h);
 }

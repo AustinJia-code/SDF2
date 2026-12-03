@@ -18,20 +18,21 @@
 class Pattern : public Form
 {
 private:
+    // NOT child.
     FormPtr form;
 
 public:
-    Pattern (FormPtr form_, size_t count_, const gu::vec3_t& axis_,
+    Pattern (const FormPtr child, size_t count_, const gu::vec3_t& axis_,
              gu::dist_t radius_)
     {
         std::vector<FormPtr> instances;
 
         // Get perpendicular axis for translation w/ arbitrary coplanar vec
-        gu::vec3_t copl = (std::abs (axis_.x) < 0.9)
+        const gu::vec3_t copl = (std::abs (axis_.x) < 0.9)
                          ? gu::vec3_t (1, 0, 0)
                          : gu::vec3_t (0, 1, 0);
-        gu::vec3_t perp = gu::norm (gu::cross (axis_, copl)) * radius_;
-        FormPtr translated = add_translation (form_, perp);
+        const gu::vec3_t perp = gu::norm (gu::cross (axis_, copl)) * radius_;
+        const FormPtr translated = add_translation (child, perp);
 
         double angle_step = 360.0 / count_;
         
@@ -67,8 +68,8 @@ public:
 /**
  * Build a pattern from a given form.
  */
-FormPtr build_pattern (FormPtr form, size_t count, const gu::vec3_t& axis,
-                       gu::dist_t radius)
+[[nodiscard]] FormPtr build_pattern (const FormPtr child, size_t count,
+                                     const gu::vec3_t& axis, gu::dist_t radius)
 {
-    return std::make_shared<Pattern> (form, count, axis, radius);
+    return std::make_shared<Pattern> (child, count, axis, radius);
 }

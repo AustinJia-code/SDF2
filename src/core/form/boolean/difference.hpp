@@ -18,7 +18,7 @@ private:
     gu::dist_t k;
 
 public:
-    Difference (FormPtr a_, FormPtr b_, gu::dist_t k_ = 0)
+    Difference (const FormPtr a_, const FormPtr b_, gu::dist_t k_ = 0)
         : a (a_), b (b_), k (k_) {}
 
     gu::dist_t dist (const gu::vec3_t& p) const override
@@ -36,14 +36,16 @@ public:
 
     BoundingBox bbox () const override
     {
+        // TODO: Anything possible to make this more accurate?
         return a->bbox ();
     }
 };
 
 /**
- * Build a difference form of a and b.
+ * Build a difference form of a and b with smoothing.
  */
-FormPtr build_difference (FormPtr a, FormPtr b, gu::dist_t k = 0)
+[[nodiscard]] FormPtr build_difference (const FormPtr a, const FormPtr b,
+                                        gu::dist_t k = 0)
 {
     return std::make_shared<Difference> (a, b, k);
 }

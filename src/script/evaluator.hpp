@@ -248,7 +248,7 @@ class Evaluator
         {
             check (2, 2);
 
-            return stack_roughen (form (0, "roughen"),
+            return add_roughen (form (0, "roughen"),
                                   {num (1, f)});
         }
 

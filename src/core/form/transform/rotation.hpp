@@ -8,6 +8,7 @@
 #include <array>
 #include "core/common/form.hpp"
 
+// TODO: Move these somewhere else.
 const gu::vec3_t X_AXIS = gu::vec3_t (1, 0, 0);
 const gu::vec3_t Y_AXIS = gu::vec3_t (0, 1, 0);
 const gu::vec3_t Z_AXIS = gu::vec3_t (0, 0, 1);
@@ -18,22 +19,22 @@ const gu::vec3_t Z_AXIS = gu::vec3_t (0, 0, 1);
 class Rotation : public Form
 {
 private:
-    FormPtr form;
+    FormPtr child;
     gu::vec3_t axis;
-    double angle;
+    double degree;
 
 public:
-    Rotation (FormPtr form_, const gu::vec3_t& axis_, double angle_)
-        : form (form_), axis (axis_), angle (angle_) {}
+    Rotation (const FormPtr form, const gu::vec3_t& axis_, double degree_)
+        : child (form), axis (axis_), degree (degree_) {}
 
     gu::dist_t dist (const gu::vec3_t& p) const override
     {
-        return form->dist (gu::rotate (p, axis, -angle));
+        return child->dist (gu::rotate (p, axis, -degree));
     }
 
     BoundingBox bbox () const override
     {
-        BoundingBox b = form->bbox();
+        BoundingBox b = child->bbox();
         
         // All 8 corners
         std::array<gu::vec3_t, 8> corners =
@@ -48,12 +49,12 @@ public:
             {b.max.x, b.max.y, b.max.z}
         }};
 
-        gu::vec3_t new_min = gu::rotate (corners[0], axis, angle);
+        gu::vec3_t new_min = gu::rotate (corners[0], axis, degree);
         gu::vec3_t new_max = new_min;
         
         for (int i = 1; i < 8; i++)
         {
-            gu::vec3_t r = gu::rotate (corners[i], axis, angle);
+            gu::vec3_t r = gu::rotate (corners[i], axis, degree);
             new_min = gu::min (new_min, r);
             new_max = gu::max (new_max, r);
         }
@@ -63,9 +64,10 @@ public:
 };
 
 /**
- * Add a rotation to a given form.
+ * Rotate a form
  */
-FormPtr add_rotation (FormPtr form, const gu::vec3_t& axis, double angle)
+[[nodiscard]] FormPtr add_rotation (const FormPtr form, const gu::vec3_t& axis,
+                                    double degree)
 {
-    return std::make_shared<Rotation> (form, axis, angle);
+    return std::make_shared<Rotation> (form, axis, degree);
 }

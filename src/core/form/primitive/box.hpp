@@ -20,7 +20,7 @@ public:
     /**
      * b is half the distance the box extends in each direction
      */
-    Box (gu::vec3_t b_, gu::dist_t r_ = 0) : b (gu::abs (b_)), r (r_) {}
+    Box (const gu::vec3_t b_, gu::dist_t r_ = 0) : b (gu::abs (b_)), r (r_) {}
 
     gu::dist_t dist (const gu::vec3_t& p) const override
     {
@@ -37,9 +37,10 @@ public:
 };
 
 /**
- * Make a box form with dimensions l, w, h == x, y, z
+ * Make a box form with dimensions l, w, h == x, y, z.
  */
-FormPtr make_box (gu::dist_t l, gu::dist_t w, gu::dist_t h, gu::dist_t r = 0)
+[[nodiscard]] FormPtr make_box (gu::dist_t l, gu::dist_t w,
+                                gu::dist_t h, gu::dist_t r = 0)
 {
     return std::make_shared<Box> (gu::vec3_t (l / 2, w / 2, h / 2), r);
 }
