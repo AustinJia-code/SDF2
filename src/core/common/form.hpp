@@ -26,5 +26,4 @@ public:
     virtual BoundingBox bbox () const = 0;
 };
 
-using FormPtr = std::shared_ptr<Form>;
-// TODO: Const FormPtr type?
+using FormPtr = std::shared_ptr<const Form>;

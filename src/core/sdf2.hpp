@@ -43,7 +43,7 @@ struct STLParams
     bool binary                     = true;
 };
 
-void form_to_stl (std::shared_ptr<const Form> form,
+void form_to_stl (FormPtr form,
                   const std::string& path,
                   STLParams params = {},
                   const std::string& name = "")

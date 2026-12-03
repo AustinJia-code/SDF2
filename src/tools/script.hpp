@@ -20,7 +20,7 @@
 #include <iostream>
 
 inline int run_script (int argc, char* argv[], const char* name,
-                       std::function<std::shared_ptr<const Form> ()> build)
+                       std::function<FormPtr ()> build)
 {
     argp::arg_parser argp (argc, argv);
 

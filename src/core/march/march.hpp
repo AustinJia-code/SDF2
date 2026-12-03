@@ -16,7 +16,7 @@
 
 namespace mu = mutils;
 
-trimesh_t marching_cubes (std::shared_ptr<const Form> form,
+trimesh_t marching_cubes (FormPtr form,
                           gu::dist_t cube_size = 1)
 {
     gu::vec3_t min = form->bbox ().min;

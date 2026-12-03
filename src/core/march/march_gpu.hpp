@@ -15,7 +15,7 @@
 
 namespace mu = mutils;
 
-trimesh_t marching_cubes_gpu (std::shared_ptr<const Form> form,
+trimesh_t marching_cubes_gpu (FormPtr form,
                               gu::dist_t cube_size = 1)
 {
 }
