@@ -1,0 +1,8 @@
+# @file superblob_rough.sdf
+# ./sdf2_script -s ~/projects/SDF2/src/examples/superblob_rough.sdf -bo ~/projects/SDF2/out/superblob_rough.stl
+
+sphere   = roughen (translate (sphere (28), 15, 15, 15), 1)
+box      = rotate (box (40, 40, 40), Z, 10)
+cylinder = rotate (rotate (cylinder (10, 80), Y, 90), Z, 45)
+
+out      = difference (union (sphere, box, 5), cylinder, 5)

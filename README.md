@@ -29,6 +29,7 @@ build/[debug|release]/<SCRIPT_NAME> -o <PATH_TO_STL_OUT> [-b] [-c]
     * Get rid of defaults, too opaque on revisit
     * Commit to either cpp or scripting
     * General reorganization
+    * Namespaces, general refactors for clarity
 * Dual Contouring/Marching
 * Optimize pattern
 * Add keywords for coalesce, cube size etc. in lang.

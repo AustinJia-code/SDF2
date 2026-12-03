@@ -66,7 +66,7 @@ out = sphere(10)
 _KEYWORDS = (
     "sphere", "box", "cylinder", "circprism", "inscprism", "torus",
     "union", "intersection", "difference",
-    "translate", "rotate", "mirror", "pattern",
+    "translate", "rotate", "mirror", "pattern", "roughen"
     "out", "X", "Y", "Z",
 )
 _KW_RE  = re.compile(r"\b(" + "|".join(_KEYWORDS) + r")\b")

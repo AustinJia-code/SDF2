@@ -244,6 +244,14 @@ class Evaluator
                                    {num (4, f), num (5, f), num (6, f)});
         }
 
+        if (f == "roughen")
+        {
+            check (2, 2);
+
+            return stack_roughen (form (0, "roughen"),
+                                  {num (1, f)});
+        }
+
         /**
          * Complex
          */

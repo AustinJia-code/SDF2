@@ -21,6 +21,7 @@
 #include "form/transform/rotation.hpp"
 #include "form/transform/translation.hpp"
 #include "form/transform/mirror.hpp"
+#include "form/transform/roughen.hpp"
 
 // Complex
 #include "form/complex/pattern.hpp"
