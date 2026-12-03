@@ -53,7 +53,7 @@ private:
         return t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
     }
 
-    static double lerp (double a, double b, double t)
+    static gu::dist_t lerp (gu::dist_t a, gu::dist_t b, double t)
     {
         return a + t * (b - a);
     }
@@ -61,7 +61,8 @@ private:
     // x, y, z are offset of p from vertex
     static double grad (int hash, double x, double y, double z)
     {
-        static constexpr double gradients[16][3] = {
+        static constexpr double gradients[16][3] =
+        {
             { 1,  1,  0}, {-1,  1,  0},
             { 1, -1,  0}, {-1, -1,  0},
             { 1,  0,  1}, {-1,  0,  1},
@@ -77,47 +78,51 @@ private:
         return g[0] * x + g[1] * y + g[2] * z;
     }
 
-    static double noise (double x, double y, double z)
+    static gu::dist_t noise (gu::dist_t x, gu::dist_t y, gu::dist_t z)
     {
+        // XYZ is the reference grid cell.
         int X = (int) std::floor (x) & 255;
         int Y = (int) std::floor (y) & 255;
         int Z = (int) std::floor (z) & 255;
 
+        // xyz is our offset in the grid cell.
         x -= std::floor (x);
         y -= std::floor (y);
         z -= std::floor (z);
 
+        // uvw are interpolation weights, courtesy of Ken Perlin.
         double u = fade (x);
         double v = fade (y);
         double w = fade (z);
 
-        int A  = hash (X) + Y;
-        int AA = hash (A) + Z;
-        int AB = hash (A + 1) + Z;
+        // Pseudo-random vertex vectors, one dim at a time.
+        int h0Y = hash (X) + Y;
+        int h00Z = hash (h0Y) + Z;
+        int h01Z = hash (h0Y + 1) + Z;
 
-        int B  = hash (X + 1) + Y;
-        int BA = hash (B) + Z;
-        int BB = hash (B + 1) + Z;
+        int h1Y = hash (X + 1) + Y;
+        int h10Z = hash (h1Y) + Z;
+        int h11Z = hash (h1Y + 1) + Z;
 
-        // z lerps
+        // Interpolate along Z
         return lerp
         (
-            // y lerps
+            // Interpolate along Y
             lerp
             (
-                // x lerps
-                lerp (grad (hash(AA), x, y, z),
-                      grad (hash(BA), x - 1, y, z), u),
-                lerp (grad (hash(AB), x, y - 1, z),
-                      grad (hash(BB), x - 1, y - 1, z), u),
+                // Interpolate along X
+                lerp (grad (hash (h00Z), x, y, z),
+                      grad (hash (h10Z), x - 1, y, z), u),
+                lerp (grad (hash (h01Z), x, y - 1, z),
+                      grad (hash (h11Z), x - 1, y - 1, z), u),
                 v
             ),
             lerp
             (
-                lerp (grad(hash (AA + 1), x, y, z - 1),
-                      grad(hash (BA + 1), x - 1, y, z - 1), u),
-                lerp (grad(hash (AB + 1), x, y - 1, z - 1),
-                      grad(hash (BB + 1), x - 1, y - 1, z - 1), u),
+                lerp (grad (hash (h00Z + 1), x, y, z - 1),
+                      grad (hash (h10Z + 1), x - 1, y, z - 1), u),
+                lerp (grad (hash (h01Z + 1), x, y - 1, z - 1),
+                      grad (hash (h11Z + 1), x - 1, y - 1, z - 1), u),
                 v
             ),
             w
@@ -131,7 +136,7 @@ public:
     /**
      * @return noise approx in [-1, 1]
      */
-    double get_noise (const gu::vec3_t p) const
+    gu::dist_t get_noise (const gu::vec3_t p) const
     {
         return noise
         (
