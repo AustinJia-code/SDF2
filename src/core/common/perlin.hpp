@@ -2,7 +2,7 @@
  * @file perlin.hpp
  * @brief Basic repeating Perlin noise.
  * 
- * @todo Probably move this and hash to new util folder
+ * @todo Probably move this to form/util, get rid of hash and coalesce stuff
  */
 
 #pragma once

@@ -1,6 +1,4 @@
 # @file gyro.sdf
-# @brief Gimbal orrery
-# ./sdf2_script -s ~/projects/SDF2/src/examples/gyro.sdf -bo ~/projects/SDF2/out/gyro.stl
 
 tube   = 2
 axle_r = 1.5

@@ -1,10 +1,8 @@
 cmake_minimum_required (VERSION 3.10)
 project (SDF2)
 
-
 set (CMAKE_CXX_STANDARD 23)
 set (CMAKE_CXX_STANDARD_REQUIRED ON)
-
 
 # Build type flags
 if (CMAKE_BUILD_TYPE STREQUAL "Debug")
@@ -13,25 +11,20 @@ elseif (CMAKE_BUILD_TYPE STREQUAL "Release")
     add_compile_options (-O3 -DNDEBUG)
 endif ()
 
-
 set (SCRIPT_INCLUDES dep src)
 
 # CPP SDF2 files
-add_executable (superblob src/examples/superblob.cpp)
-target_include_directories (superblob PRIVATE ${SCRIPT_INCLUDES})
+file (GLOB CPP_FILES "examples/cpp/*.cpp")
 
-add_executable (box src/examples/box.cpp)
-target_include_directories (box PRIVATE ${SCRIPT_INCLUDES})
-
-add_executable (wheel src/examples/wheel.cpp)
-target_include_directories (wheel PRIVATE ${SCRIPT_INCLUDES})
-
-add_executable (prisms src/examples/prisms.cpp)
-target_include_directories (prisms PRIVATE ${SCRIPT_INCLUDES})
+foreach (CPP_FILE ${CPP_FILES})
+    get_filename_component (EXEC_NAME ${CPP_FILE} NAME_WE)
+    add_executable (${EXEC_NAME} ${CPP_FILE})
+    target_include_directories (${EXEC_NAME} PRIVATE ${SCRIPT_INCLUDES})
+endforeach ()
 
 # Script lang
-add_executable (sdf2_script src/script/sdf2_script.cpp)
-target_include_directories (sdf2_script PRIVATE ${SCRIPT_INCLUDES})
+add_executable (sdf2 src/lang/sdf2.cpp)
+target_include_directories (sdf2 PRIVATE ${SCRIPT_INCLUDES})
 
 # Test directory
 add_executable (box_bench tests/box_bench.cpp)

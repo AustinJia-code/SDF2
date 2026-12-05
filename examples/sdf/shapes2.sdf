@@ -1,6 +1,5 @@
 # @file shapes2.sdf
 # @brief Misc shapes, mostly for debugging
-# ./sdf2_script -s ~/Projects/SDF2/src/examples/shapes2.sdf -bo ~/Projects/SDF2/out/shapes2.stl
 
 sphere   = translate (sphere (28), 15, 15, 15)
 box      = box (40, 40, 40)

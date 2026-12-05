@@ -1,14 +1,14 @@
 /**
- * @file sdf2_script.cpp
- * @brief SDF2 script interpreter to run a .sdf script without recompiling.
+ * @file sdf2.cpp
+ * @brief SDF2 script interpreter to run an .sdf script.
  *
  * Usage:
- *   ./sdf2_script -s <SCRIPT.sdf> -o <OUTPUT.stl> [-b] [-c]
+ *   ./sdf2 -s <SCRIPT.sdf> -o <OUTPUT.stl> [-b] [-c]
  */
 
-#include "script/lexer.hpp"
-#include "script/parser.hpp"
-#include "script/evaluator.hpp"
+#include "lang/lexer.hpp"
+#include "lang/parser.hpp"
+#include "lang/evaluator.hpp"
 #include "minis/arg_parser/arg_parser.hpp"
 #include "core/sdf2.hpp"
 
@@ -26,7 +26,7 @@ int main (int argc, char* argv[])
     if (!script_arg || script_arg->empty () ||
         !out_arg    || out_arg->empty ())
     {
-        std::cerr << "Usage: ./sdf2_script -s <SCRIPT.sdf> -o <OUTPUT.stl> [-b] [-c]"
+        std::cerr << "Usage: ./sdf2 -s <SCRIPT.sdf> -o <OUTPUT.stl> [-b] [-c]"
                   << std::endl;
         return 1;
     }

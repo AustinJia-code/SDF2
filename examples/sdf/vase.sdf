@@ -1,6 +1,5 @@
 # @file vase.sdf
 # @brief Fluted vase
-# ./sdf2_script -s ~/projects/SDF2/src/examples/vase.sdf -bo ~/projects/SDF2/out/vase.stl
 
 # Foot and stem
 base = union (

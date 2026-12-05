@@ -1,0 +1,4 @@
+# @file shapes.sdf
+# @brief Misc shapes, mostly for debugging
+
+out = torus (10, 2)
