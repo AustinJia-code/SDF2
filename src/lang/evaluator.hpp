@@ -2,7 +2,7 @@
  * @file evaluator.hpp
  * @brief AST evaluator for the SDF2 scripting language.
  *
- * Each expression evaluates to a Value: a double, a FormPtr, or an axis vec3.
+ * Each expression evaluates to a Value: a float, a FormPtr, or an axis vec3.
  * Built-in functions map directly to the existing C++ form factory functions.
  * 
  * Expects final form to be assigned to a variable named 'out'.
@@ -11,20 +11,29 @@
 #pragma once
 
 #include "parser.hpp"
-#include "core/sdf2.hpp"
+#include "lib/sdf2.hpp"
 #include <variant>
 #include <unordered_map>
 #include <stdexcept>
 #include <string>
 
+namespace sdf2::lang
+{
+
+using lib::FormPtr;
+using lib::Vec3;
+using lib::X_AXIS;
+using lib::Y_AXIS;
+using lib::Z_AXIS;
+
 /**
  * Parse values as nums, forms, axes
  */
-using Value = std::variant<double, FormPtr, gu::vec3_t>;
+using Value = std::variant<float, FormPtr, Vec3>;
 
-static double as_num (const Value& v, const std::string& ctx)
+static float as_num (const Value& v, const std::string& ctx)
 {
-    if (auto* p = std::get_if<double> (&v)) return *p;
+    if (auto* p = std::get_if<float> (&v)) return *p;
     throw std::runtime_error (ctx + ": expected a number");
 }
 
@@ -34,9 +43,9 @@ static FormPtr as_form (const Value& v, const std::string& ctx)
     throw std::runtime_error (ctx + ": expected a form");
 }
 
-static gu::vec3_t as_axis (const Value& v, const std::string& ctx)
+static Vec3 as_axis (const Value& v, const std::string& ctx)
 {
-    if (auto* p = std::get_if<gu::vec3_t> (&v)) return *p;
+    if (auto* p = std::get_if<Vec3> (&v)) return *p;
     throw std::runtime_error (ctx + ": expected an axis (X, Y, or Z)");
 }
 
@@ -63,8 +72,8 @@ class Evaluator
 
         if (auto* n = dynamic_cast<const BinOpNode*> (node))
         {
-            double l = as_num (eval (n->left.get ()),  "arithmetic");
-            double r = as_num (eval (n->right.get ()), "arithmetic");
+            float l = as_num (eval (n->left.get ()),  "arithmetic");
+            float r = as_num (eval (n->right.get ()), "arithmetic");
             switch (n->op)
             {
                 case '+': return l + r;
@@ -124,32 +133,32 @@ class Evaluator
         if (f == "sphere")
         {
             check (1, 1);
-            return make_sphere (num (0, f));
+            return lib::make_sphere (num (0, f));
         }
         if (f == "box")
         {
             check (3, 3);
-            return make_box (num (0, f), num (1, f), num (2, f));
+            return lib::make_box (num (0, f), num (1, f), num (2, f));
         }
         if (f == "cylinder")
         {
             check (2, 2);
-            return make_cylinder (num (0, f), num (1, f));
+            return lib::make_cylinder (num (0, f), num (1, f));
         }
         if (f == "circprism")
         {
             check (3, 3);
-            return make_circprism ((size_t) num (0, f), num (1, f), num (2, f));
+            return lib::make_circprism ((size_t) num (0, f), num (1, f), num (2, f));
         }
         if (f == "inscprism")
         {
             check (3, 3);
-            return make_inscprism ((size_t) num (0, f), num (1, f), num (2, f));
+            return lib::make_inscprism ((size_t) num (0, f), num (1, f), num (2, f));
         }
         if (f == "torus")
         {
             check (2, 2);
-            return make_torus (num (0, f), num (1, f));
+            return lib::make_torus (num (0, f), num (1, f));
         }
 
         /**
@@ -162,20 +171,20 @@ class Evaluator
 
             if (auto* lst = dynamic_cast<const ListNode*> (a[0].get ()))
             {
-                double k = (argc >= 2) ? num (1, "union k") : 0.0;
+                float k = (argc >= 2) ? num (1, "union k") : 0.0;
                 auto forms = eval_form_list (lst);
                 if (forms.size () < 2)
                     throw std::runtime_error ("union: need at least 2 forms in list");
                     
-                return build_union (forms, k);
+                return lib::build_union (forms, k);
             }
             check (2, 3);
 
-            double k = (argc == 3)
+            float k = (argc == 3)
                         ? num (2, "union k")
                         : 0.0;
 
-            return build_union (form (0, "union"), form (1, "union"), k);
+            return lib::build_union (form (0, "union"), form (1, "union"), k);
         }
 
         if (f == "intersection")
@@ -185,32 +194,32 @@ class Evaluator
 
             if (auto* lst = dynamic_cast<const ListNode*> (a[0].get ()))
             {
-                double k = (argc >= 2) ? num (1, "intersection k") : 0.0;
+                float k = (argc >= 2) ? num (1, "intersection k") : 0.0;
                 auto forms = eval_form_list (lst);
                 if (forms.size () < 2)
                     throw std::runtime_error ("intersection: need at least 2 forms in list");
 
-                return build_intersection (forms, k);
+                return lib::build_intersection (forms, k);
             }
 
             check (2, 3);
-            double k = (argc == 3)
+            float k = (argc == 3)
                         ? num (2, "intersection k")
                         : 0.0;
 
-            return build_intersection (form (0, "intersection"),
-                                       form (1, "intersection"), k);
+            return lib::build_intersection (form (0, "intersection"),
+                                            form (1, "intersection"), k);
         }
 
         if (f == "difference")
         {
             check (2, 3);
-            double k = (argc == 3)
+            float k = (argc == 3)
                         ? num (2, "difference k")
                         : 0.0;
 
-            return build_difference (form (0, "difference"),
-                                     form (1, "difference"), k);
+            return lib::build_difference (form (0, "difference"),
+                                          form (1, "difference"), k);
         }
 
         /**
@@ -219,16 +228,16 @@ class Evaluator
         if (f == "translate")
         {
             check (4, 4);
-            return add_translation (form (0, "translate"),
-                                    {num (1, f), num (2, f), num (3, f)});
+            return lib::add_translation (form (0, "translate"),
+                                         {num (1, f), num (2, f), num (3, f)});
         }
 
         if (f == "rotate")
         {
             check (3, 3);
-            return add_rotation (form (0, "rotate"),
-                                 axis (1, "rotate"),
-                                 num (2, "rotate"));
+            return lib::add_rotation (form (0, "rotate"),
+                                      axis (1, "rotate"),
+                                      num (2, "rotate"));
         }
 
         if (f == "mirror")
@@ -236,32 +245,32 @@ class Evaluator
             check (4, 7);
 
             if (argc == 4)
-                return add_mirror (form (0, "mirror"),
-                                   {num (1, f), num (2, f), num (3, f)});
+                return lib::add_mirror (form (0, "mirror"),
+                                        {num (1, f), num (2, f), num (3, f)});
             else
-                return add_mirror (form (0, "mirror"),
-                                   {num (1, f), num (2, f), num (3, f)},
-                                   {num (4, f), num (5, f), num (6, f)});
+                return lib::add_mirror (form (0, "mirror"),
+                                        {num (1, f), num (2, f), num (3, f)},
+                                        {num (4, f), num (5, f), num (6, f)});
         }
 
         if (f == "roughen")
         {
             check (2, 2);
 
-            return add_roughen (form (0, "roughen"),
-                                  {num (1, f)});
+            return lib::add_roughen (form (0, "roughen"),
+                                     num (1, f));
         }
 
         /**
-         * Complex
+         * Generators
          */
-        if (f == "pattern")
+        if (f == "circular")
         {
             check (4, 4);
-            return build_pattern (form (0, "pattern"),
-                                  (size_t) num (1, "pattern count"),
-                                  axis (2, "pattern axis"),
-                                  num (3, "pattern radius"));
+            return lib::gen_circular (form (0, "circular"),
+                                      (size_t) num (1, "circular count"),
+                                      axis (2, "circular axis"),
+                                      num (3, "circular radius"));
         }
 
         throw std::runtime_error ("unknown function '" + f + "'");
@@ -289,3 +298,5 @@ public:
         return as_form (it->second, "'out'");
     }
 };
+
+} // namespace sdf2::lang

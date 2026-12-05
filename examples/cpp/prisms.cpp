@@ -3,29 +3,34 @@
  * @brief Generates a set of prisms.
  */
 
-#include "minis/arg_parser/arg_parser.hpp"
-#include "core/sdf2.hpp"
+#include "lib/sdf2.hpp"
 #include <functional>
 #include <iostream>
+#include <stdlib.h>
+#include <string.h>
+
+using namespace sdf2::lib;
 
 inline int sdf_to_stl (int argc, char* argv[], const char* name,
                        std::function<FormPtr ()> build)
 {
-    argp::arg_parser argp (argc, argv);
+    const char* out_path = nullptr;
+    for (int i = 1; i + 1 < argc; ++i)
+    {
+        if (strcmp (argv[i], "-o") == 0)
+        {
+            out_path = argv[i + 1];
+            break;
+        }
+    }
 
-    auto out_arg = argp.get ("o");
-    if (!out_arg || out_arg->empty () || out_arg->size () > 1)
+    if (!out_path)
     {
         std::cerr << "Usage: ./" << name << " -o <PATH_TO_STL_OUT>" << std::endl;
         return 1;
     }
 
-    form_to_stl (build (), (*out_arg)[0],
-    {
-        .cube_size  = 0.2,
-        .coalesce   = *argp.get_bool ("c"),
-        .binary     = *argp.get_bool ("b"),
-    });
+    form_to_stl (build (), out_path, 0.2f);
 
     return EXIT_SUCCESS;
 }
@@ -41,10 +46,10 @@ int main (int argc, char* argv[])
 
         return build_union
         ({
-            add_translation (prism3, gu::vec3_t (-15, 0, 0)),
+            add_translation (prism3, Vec3 (-15, 0, 0)),
             prism4,
-            add_translation (prism5, gu::vec3_t (15, 0, 0)),
-            add_translation (prism6, gu::vec3_t (30, 0, 0))
+            add_translation (prism5, Vec3 (15, 0, 0)),
+            add_translation (prism6, Vec3 (30, 0, 0))
         }, 1);
     });
 }

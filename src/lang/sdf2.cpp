@@ -3,38 +3,43 @@
  * @brief SDF2 script interpreter to run an .sdf script.
  *
  * Usage:
- *   ./sdf2 -s <SCRIPT.sdf> -o <OUTPUT.stl> [-b] [-c]
+ *   ./sdf2 -s <SCRIPT.sdf> -o <OUTPUT.stl>
  */
 
 #include "lang/lexer.hpp"
 #include "lang/parser.hpp"
 #include "lang/evaluator.hpp"
-#include "minis/arg_parser/arg_parser.hpp"
-#include "core/sdf2.hpp"
+#include "lib/sdf2.hpp"
 
 #include <fstream>
 #include <sstream>
 #include <iostream>
+#include <string.h>
 
 int main (int argc, char* argv[])
 {
-    argp::arg_parser argp (argc, argv);
+    const char* script_path = nullptr;
+    const char* out_path = nullptr;
 
-    auto script_arg = argp.get ("s");
-    auto out_arg = argp.get ("o");
-
-    if (!script_arg || script_arg->empty () ||
-        !out_arg    || out_arg->empty ())
+    for (int i = 1; i + 1 < argc; ++i)
     {
-        std::cerr << "Usage: ./sdf2 -s <SCRIPT.sdf> -o <OUTPUT.stl> [-b] [-c]"
+        if (strcmp (argv[i], "-s") == 0)
+            script_path = argv[++i];
+        else if (strcmp (argv[i], "-o") == 0)
+            out_path = argv[++i];
+    }
+
+    if (!script_path || !out_path)
+    {
+        std::cerr << "Usage: ./sdf2 -s <SCRIPT.sdf> -o <OUTPUT.stl>"
                   << std::endl;
         return 1;
     }
 
-    std::ifstream file ((*script_arg)[0]);
+    std::ifstream file (script_path);
     if (!file)
     {
-        std::cerr << "Error: cannot open '" << (*script_arg)[0] << "'" << std::endl;
+        std::cerr << "Error: cannot open '" << script_path << "'" << std::endl;
         return 1;
     }
 
@@ -44,16 +49,11 @@ int main (int argc, char* argv[])
     try
     {
         std::string src = ss.str ();
-        Parser parser (src);
-        Evaluator evaluator;
+        sdf2::lang::Parser parser (src);
+        sdf2::lang::Evaluator evaluator;
         evaluator.run (parser.parse ());
 
-        form_to_stl (evaluator.result (), (*out_arg)[0],
-        {
-            .cube_size = 0.2,
-            .coalesce  = *argp.get_bool ("c"),
-            .binary    = *argp.get_bool ("b"),
-        });
+        sdf2::lib::form_to_stl (evaluator.result (), out_path, 0.2f);
     }
     catch (const std::exception& e)
     {

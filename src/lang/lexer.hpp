@@ -11,6 +11,8 @@
 #include <stdexcept>
 #include <cctype>
 
+namespace sdf2::lang
+{
 
 enum class TokType
 {
@@ -23,22 +25,22 @@ enum class TokType
 
 struct Token
 {
-    TokType     type;
+    TokType type;
     std::string text;
-    double      number = 0;
+    float number = 0;
 };
 
 class Lexer
 {
     const std::string& src;
-    size_t             pos  = 0;
-    int                line = 1;
+    size_t pos  = 0;
+    int line = 1;
 
     char peek () const
     {
         return pos < src.size ()
-                ? src[pos]
-                : '\0';
+            ? src[pos]
+            : '\0';
     }
 
     char get ()
@@ -71,7 +73,7 @@ public:
     {
         skip_whitespace ();
         if (pos >= src.size ())
-            return {TokType::End};
+            return {TokType::End, ""};
 
         char c = peek ();
 
@@ -91,7 +93,7 @@ public:
             {
                 TokType::Number,
                 text,
-                std::stod (text)
+                std::stof (text)
             };
         }
 
@@ -136,3 +138,5 @@ public:
         return line;
     }
 };
+
+} // namespace sdf2::lang

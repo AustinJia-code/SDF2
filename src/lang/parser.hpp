@@ -22,6 +22,9 @@
 #include <vector>
 #include <stdexcept>
 
+namespace sdf2::lang
+{
+
 /**
  * Node defs
  */
@@ -33,7 +36,7 @@ using  NodePtr     = std::unique_ptr<Node>;
 
 struct NumberNode : Node
 {
-    double value;
+    float value;
 };
 
 struct IDNode : Node
@@ -234,3 +237,5 @@ public:
         return prog;
     }
 };
+
+} // namespace sdf2::lang

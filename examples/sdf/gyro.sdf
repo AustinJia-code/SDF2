@@ -9,7 +9,7 @@ ring_b = rotate (torus (24, tube), X, 90)
 ring_c = rotate (torus (18, tube), Z, 90)
 
 # Beads around the outer ring
-beads = pattern (sphere(3.5), 16, Y, 30)
+beads = circular (sphere(3.5), 16, Y, 30)
 outer = union (ring_a, beads, 2)
 
 # Axles that tie each ring to the next (X: A-B, Y: B-C, Z: C-core)

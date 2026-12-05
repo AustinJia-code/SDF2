@@ -11,7 +11,7 @@ elseif (CMAKE_BUILD_TYPE STREQUAL "Release")
     add_compile_options (-O3 -DNDEBUG)
 endif ()
 
-set (SCRIPT_INCLUDES dep src)
+set (SCRIPT_INCLUDES src)
 
 # CPP SDF2 files
 file (GLOB CPP_FILES "examples/cpp/*.cpp")
@@ -28,4 +28,4 @@ target_include_directories (sdf2 PRIVATE ${SCRIPT_INCLUDES})
 
 # Test directory
 add_executable (box_bench tests/box_bench.cpp)
-target_include_directories (box_bench PRIVATE dep src)
+target_include_directories (box_bench PRIVATE ${SCRIPT_INCLUDES})
